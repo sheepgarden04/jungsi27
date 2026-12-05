@@ -102,6 +102,7 @@ input.miss{border-color:var(--red)}
 .t-na{--tc:#8b95a1}.t-low{--tc:#b0b8c1}
 .tile.cat,.tile.uni{justify-items:center;text-align:center;padding:20px 12px}
 .tile .ic{color:var(--blue);background:var(--blue2);width:72px;height:72px;border-radius:22px;display:grid;place-items:center;margin-bottom:6px}
+.uic svg{width:78%;height:78%}.av.uic{background:#f2f4f6}
 .mono{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-weight:800;font-size:18px;color:hsl(var(--h),62%,34%);background:hsl(var(--h),80%,93%);margin-bottom:6px;letter-spacing:-.04em}
 .dv b.na{font-size:13px;color:#6b7684;background:#f2f4f6}
 
@@ -591,6 +592,26 @@ function judge(u,S){
   return r}
 if(typeof module!=='undefined')module.exports={sim:()=>SIM,shareAbove,valueAt,CAL,prepPriors,FORM,judge,myPct,eligible,userS,initSim,cut27,pool,T26,T27,YEAR,ENG27_DEF,SUBJ_SA,SUBJ_SCI,stdFrom};
 
+// 대학 상징 아이콘(직접 제작, 공식 UI 아님). 각진 면 분할 단색 스타일. viewBox 0 0 64 64
+const UNI_ICON={
+ '서울대':{fg:'#0b2a5b',bg:'#e7eefb',svg:`<path fill="#0b2a5b" d="M23 32h18l-5 26h-8z"/><path fill="#07204a" d="M32 32h9l-5 26h-4z"/><path fill="#2c4f8c" d="M20 27h24v6H20z"/><path fill="#f2b632" d="M32 2l10 13-3 7 4 5H21l4-5-3-7z"/><path fill="#e08a1a" d="M32 2l10 13-3 7 4 5H32z"/><path fill="#fff3c4" d="M32 12l4 7-1 5h-6l-1-5z"/>`},
+ '연세대':{fg:'#173f8f',bg:'#e8effc',svg:`<path fill="#0c2a66" d="M28 32L6 9l3 7-6-1 8 8-6 2 9 5-5 4 15 2z"/><path fill="#173f8f" d="M32 34L62 3l-4 10 6 0-8 8 6 2-10 7 4 4-16 6z"/><path fill="#3466c2" d="M32 34L62 3l-4 10-14 15z"/><path fill="#0c2a66" d="M46 27l12-4 6 0-8 8z"/><path fill="#173f8f" d="M26 32l10-2 6 8-4 8-8 2-5-6z"/><path fill="#0c2a66" d="M36 30l6 8-4 8-8 2z"/><path fill="#173f8f" d="M29 47l-5 12 7-4 4 4 1-13z"/><path fill="#f2b632" d="M30 46l-2 5 3-1 2 3 2-6z"/><path fill="#fff" stroke="#173f8f" stroke-width=".9" stroke-linejoin="round" d="M27.5 32.5l-3-1.5-1-3.2 1.8-2.6 3.8-.6 2.6 2-.4 3.4z"/><path fill="#173f8f" d="M24.6 26.2l6-1.2-.5 1.6-4.2.7z"/><path fill="#f2b632" d="M25.2 25.6l-3.6.4-1.3 3.3 2-.6 1.8.5 1.2-1.5z"/><path fill="#c98a12" d="M21.6 26l-1.3 3.3 2-.6z"/><circle cx="27.1" cy="26.9" r=".55" fill="#0b1f4a"/>`},
+ '고려대':{fg:'#8a1730',bg:'#fbe9ec',svg:`<path fill="#8a1730" d="M32 6l9 6 9-4 2 12 7 10-4 14-11 10-12 4-12-4-11-10-4-14 7-10 2-12 9 4z"/><path fill="#5e0e20" d="M32 6l9 6 9-4 2 12 7 10-4 14-11 10-12 4z"/><path fill="#fff" d="M32 12l-3 8 3 4 3-4zM24 14l1 8-4 2zM40 14l-1 8 4 2z"/><path fill="#fff" d="M16 30l10 1 2 4-10-1zM48 30l-10 1-2 4 10-1z"/><path fill="#fff" d="M32 38l8 4-8 12-8-12z"/><path fill="#8a1730" d="M28 41h8l-4 4z"/><path fill="#fff" d="M9 38l7 2-6 2zM55 38l-7 2 6 2zM12 46l6-1-4 4zM52 46l-6-1 4 4z"/>`},
+ '서강대':{fg:'#a8162f',bg:'#fbe8eb',svg:`<path fill="#a8162f" d="M2 24l20 2 10 8 10-8 20-2-14 8-8 6-4 14-4-14-8-6z"/><path fill="#76091d" d="M32 34l10-8 20-2-14 8-8 6-4 14z"/><path fill="#a8162f" d="M28 28l4-6 4 6-4 4z"/><path fill="#fff" d="M32 22l2 3h-4z"/>`},
+ '성균관대':{fg:'#2e7d32',bg:'#e8f5e9',svg:`<path fill="#2e7d32" d="M32 40L8 24c4-10 13-16 22-16l2 12 2-12c9 0 18 6 22 16z"/><path fill="#1b5e20" d="M32 40l2-20 2-12c9 0 18 6 22 16z"/><path fill="#fff" d="M32 40l-1-8 1-4 1 4z" opacity=".9"/><path fill="none" stroke="#e8f5e9" stroke-width="1.4" d="M32 39L16 20M32 39L24 11M32 39l8-28M32 39l16-19"/><path fill="#2e7d32" d="M31 39h2l-1 17-3 2z"/>`},
+ '한양대':{fg:'#0e4a84',bg:'#e6f0fa',svg:`<path fill="#0e4a84" d="M32.0 5.0L37.4 12.7L46.0 8.8L46.8 18.2L56.2 19.0L52.3 27.6L60.0 33.0L52.3 38.4L56.2 47.0L46.8 47.8L46.0 57.2L37.4 53.3L32.0 61.0L26.6 53.3L18.0 57.2L17.2 47.8L7.8 47.0L11.7 38.4L4.0 33.0L11.7 27.6L7.8 19.0L17.2 18.2L18.0 8.8L26.6 12.7z"/><path fill="#3d78b3" d="M32 15l11 5 5 12-3 12-13 9-13-9-3-12 5-12z"/><path fill="#2a649f" d="M32 15l11 5 5 12-3 12-13 9z"/><path fill="#fff" d="M22 30l7 1 1 3-7-1zM42 30l-7 1-1 3 7-1z"/><path fill="#fff" d="M32 37l6 4-6 8-6-8z"/><path fill="#0e4a84" d="M29 39h6l-3 3z"/>`},
+ '중앙대':{fg:'#1f5fbf',bg:'#e7f0fd',svg:`<path fill="#1f5fbf" d="M62 22l-10 2-4 2 10 4-12 2-6 4-2 8 4 8-6 8H24l-10-4 10-2 6-4-2-8-8-2 8-4-8-6 8-2 4-8-8-2 8-2 2-6-4-12 8 10 6-8v10l8 2z"/><path fill="#124191" d="M48 26l10 4-12 2-6 4-2 8 4 8-6 8H24l-10-4 10-2 6-4 2-6 4-4 4-6 6-4z"/><path fill="#5b8fe0" d="M36 14l-4-12 8 10zM46 4v10l-6-2z"/><path fill="#fff" d="M45 18l8-1-2 3-5 0z"/><path fill="#0d2f66" d="M48.5 17.8l2-.2-.8 1.6z"/><path fill="#fff" d="M51 24.5l3 2.2 1.6-2.6zM55 25.6l2 2 1-2.6z"/><path fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" d="M60 23c3 3 3 8 0 11-2 2-1 5 2 6"/>`},
+};
+
+
+const CATI={
+ '의':`<path fill="#3182f6" d="M24 6h16v18h18v16H40v18H24V40H6V24h18z"/><path fill="#1b64da" d="M32 6h8v18h18v8H32z"/><path fill="#1b64da" d="M24 40h8v18h-8z" opacity=".6"/>`,
+ '치':`<path fill="#3182f6" d="M12 16l6-8 8 1 6 4 6-4 8-1 6 8v12l-4 10-3 18-7-14h-12l-7 14-3-18-4-10z"/><path fill="#1b64da" d="M32 13l6-4 8-1 6 8v12l-4 10-3 18-7-14h-6z"/><path fill="#8bb8fa" d="M18 12l6 0-6 8z"/>`,
+ '한':`<path fill="#3182f6" d="M6 32h52l-6 14-10 6H22l-10-6z"/><path fill="#1b64da" d="M32 32h26l-6 14-10 6H32z"/><path fill="#3182f6" d="M22 52h20l-4 6H26z"/><path fill="#1b64da" d="M36 30l18-22 4 4-16 20z"/><path fill="#16a34a" d="M18 30c0-10 6-16 14-18 0 9-5 16-14 18z"/><path fill="#0f7a37" d="M18 30l14-18c0 9-5 16-14 18z"/>`,
+ '약':`<path fill="#3182f6" d="M10 42L36 16c5-5 13-5 18 0s5 13 0 18L28 60c-5 5-13 5-18 0s-5-13 0-18z" transform="translate(0 -6)"/><path fill="#1b64da" d="M23 23l13-13c5-5 13-5 18 0s5 13 0 18L41 41z" transform="translate(0 -6) rotate(0)"/><path fill="#fff" d="M23 23l18 18-2 2-18-18z" transform="translate(0 -6)"/>`,
+ '수':`<path fill="#3182f6" d="M32 30l12 6 4 10-4 8-12-2-12 2-4-8 4-10z"/><path fill="#1b64da" d="M32 30l12 6 4 10-4 8-12-2z"/><path fill="#3182f6" d="M10 20l7 2 2 8-6 2-5-6zM54 20l-7 2-2 8 6 2 5-6zM22 6l7 3 1 9-7 1-4-7zM42 6l-7 3-1 9 7 1 4-7z"/><path fill="#1b64da" d="M42 6l-7 3-1 9 7 1zM54 20l-7 2-2 8 6 2z"/>`,
+};
+
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DEF={ksel:'언매',kp:'',msel:'미적',mp:'',e:'',h:'',t1sub:'',t1p:'',t2sub:'',t2p:'',e27a:8,e27b:25,e27c:47};
@@ -612,7 +633,7 @@ const fmt=(x,d=2)=>x==null?'–':(+x).toFixed(d).replace(/\.?0+$/,'');
 function ensureSim(){const k=JSON.stringify(E27());if(k===simKey)return;simKey=k;YEAR[27].E=E27();initSim(60000,E27())}
 function card(x,cls,noUni){const{u,r}=x,p=r.prob.toFixed(1);
   const why=[...(r.punk?['작년 펑크 의심: 경쟁률·충원이 같은 대학 다른 학과보다 낮음 → 올해 반등 위험을 반영해 막차를 올리고 불확실성을 키움']:[]),...(r.small?['소수 모집(5명 이하): 한두 명 지원으로 컷이 크게 흔들림']:[]),...(u.gsrc==='2026'?['2027 모집군 미확인(2026 기준 표시)']:[]),...r.flags];
-  return `<details class="item ${cls}"><summary><span class="av">${esc(u.u.slice(0,1))}</span><span class="nm">${noUni?'':esc(u.u)+' '}${esc(u.n)}<i>${noUni?esc(u.g27||'–')+'군 · ':''}작년 ${u.cap??'–'}명 · 충원 ${u.fill??'–'} · 예상컷 ${sgn(r.diff)}</i></span><span class="dv"><b>${p}%</b></span><span class="gauge"><i style="width:${Math.max(2,Math.min(100,r.prob))}%"></i></span></summary>
+  return `<details class="item ${cls}"><summary>${uniBadge(u.u,'av')||`<span class="av">${esc(u.u.slice(0,1))}</span>`}<span class="nm">${noUni?'':esc(u.u)+' '}${esc(u.n)}<i>${noUni?esc(u.g27||'–')+'군 · ':''}작년 ${u.cap??'–'}명 · 충원 ${u.fill??'–'} · 예상컷 ${sgn(r.diff)}</i></span><span class="dv"><b>${p}%</b></span><span class="gauge"><i style="width:${Math.max(2,Math.min(100,r.prob))}%"></i></span></summary>
   <div class="det"><dl><dt>내 환산</dt><dd>${r.score.toFixed(2)} <small>누백 ${r.myNb.toFixed(2)}%</small></dd><dt>2027 예상 70%컷</dt><dd>${fmt(r.cut)} <small>누백 ${r.nb27.toFixed(2)}%</small></dd><dt>2027 예상 막차</dt><dd>${fmt(r.muLow)} <small>누백 ${r.qLow.toFixed(2)}%</small></dd><dt>2026 70%컷</dt><dd>${fmt(u.c70)}</dd><dt>모집 2026 → 2027</dt><dd>${u.n26??'–'} → ${u.n27??'미확인'}</dd></dl>${why.length?`<ul>${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}${window.PICK?PICK.btn(u):''}</div></details>`}
 function draw(){
   save();if(!ready)return;ensureSim();
@@ -664,12 +685,13 @@ function list(){if(!$('all').open)return;
 // ── 계열별·대학별 보기 ──
 const CATL=['의','치','한','약','수','SKY','서성한'],CATN={'의':'의대','치':'치대','한':'한의대','약':'약대','수':'수의대','SKY':'SKY','서성한':'서성한'};
 const ICO={'의':'<path d="M24 8v32M8 24h32" stroke-width="7" stroke-linecap="round"/>','치':'<path d="M14 10c-5 0-8 5-6 12 1 4 3 6 4 10 1 5 2 8 5 8 3 0 3-6 7-6s4 6 7 6 4-3 5-8c1-4 3-6 4-10 2-7-1-12-6-12-4 0-6 3-10 3s-6-3-10-3z" fill="currentColor" stroke="none"/>','한':'<path d="M8 24h32a16 14 0 0 1-32 0z" fill="currentColor" stroke="none"/><path d="M30 20L40 8" stroke-width="5" stroke-linecap="round"/><path d="M14 16c0-5 4-8 9-8 0 5-4 8-9 8z" fill="currentColor" stroke="none"/>','약':'<rect x="6" y="17" width="36" height="14" rx="7" transform="rotate(-35 24 24)" fill="currentColor" stroke="none"/><path d="M24 14l-6 9" stroke="#fff" stroke-width="3" transform="rotate(0)"/>','수':'<circle cx="24" cy="30" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="20" r="4.5" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="4.5" fill="currentColor" stroke="none"/><circle cx="28" cy="12" r="4.5" fill="currentColor" stroke="none"/><circle cx="36" cy="20" r="4.5" fill="currentColor" stroke="none"/>','SKY':'<path d="M24 10L4 20l20 10 20-10z" fill="currentColor" stroke="none"/><path d="M12 25v8c0 3 6 6 12 6s12-3 12-6v-8" stroke-width="4"/>','서성한':'<path d="M6 40h36M10 36V20M18 36V20M30 36V20M38 36V20M4 18L24 8l20 10z" stroke-width="4" stroke-linejoin="round"/>'};
-const icon=c=>`<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" aria-hidden="true">${ICO[c]}</svg>`;
+const icon=c=>CATI[c]?`<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">${CATI[c]}</svg>`:`<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" aria-hidden="true">${ICO[c]}</svg>`;
+const uniBadge=(n,cls)=>UNI_ICON[n]?`<span class="${cls} uic" style="background:${UNI_ICON[n].bg}"><svg viewBox="0 0 64 64" aria-hidden="true">${UNI_ICON[n].svg}</svg></span>`:null;
 const HUE=n=>{let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%360;return h};
 let view={v:'rec',k:null,g:'전체'};
 function row(x,noUni){const{u,r,t}=x;if(r.prob!=null&&r.el==='Y'){const cls=t?'t-'+t:'t-low';return card({...x,t:t||'na'},cls,noUni)}
   const why=r.el==='N'?'지원 불가':r.el==='?'?'허용 미확인':(r.label||'–');
-  return `<details class="item t-na"><summary><span class="av">${esc(u.u.slice(0,1))}</span><span class="nm">${noUni?'':esc(u.u)+' '}${esc(u.n)}<i>${esc(u.g27||'–')}군 · 작년 ${u.cap??'–'}명</i></span><span class="dv"><b class="na">${esc(why)}</b></span></summary><div class="det"><ul>${[r.el==='N'?'선택과목(확통·사탐 등) 조건상 지원할 수 없음':'',r.el==='?'?'확통·사탐 지원 가능 여부를 아직 확인하지 못함':'',...(r.flags||[])].filter(Boolean).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${window.PICK&&r.el!=='N'?PICK.btn(u):''}</div></details>`}
+  return `<details class="item t-na"><summary>${uniBadge(u.u,'av')||`<span class="av">${esc(u.u.slice(0,1))}</span>`}<span class="nm">${noUni?'':esc(u.u)+' '}${esc(u.n)}<i>${esc(u.g27||'–')}군 · 작년 ${u.cap??'–'}명</i></span><span class="dv"><b class="na">${esc(why)}</b></span></summary><div class="det"><ul>${[r.el==='N'?'선택과목(확통·사탐 등) 조건상 지원할 수 없음':'',r.el==='?'?'확통·사탐 지원 가능 여부를 아직 확인하지 못함':'',...(r.flags||[])].filter(Boolean).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${window.PICK&&r.el!=='N'?PICK.btn(u):''}</div></details>`}
 const byProb=(a,b)=>((b.r.el==='Y'&&b.r.prob!=null?b.r.prob:-1)-(a.r.el==='Y'&&a.r.prob!=null?a.r.prob:-1));
 function filt(){return `<div class="filt">${['전체','가','나','다'].map(g=>`<button data-g="${g}" aria-pressed="${view.g===g}">${g==='전체'?'전체':g+'군'}</button>`).join('')}</div>`}
 function renderView(){const V=$('view'),rec=$('rec');for(const b of document.querySelectorAll('#nav button'))b.setAttribute('aria-current',b.dataset.v===view.v);
@@ -682,7 +704,7 @@ function renderView(){const V=$('view'),rec=$('rec');for(const b of document.que
   if(view.v==='uni'&&!view.k){const G={};for(const x of R)(G[x.u.u]=G[x.u.u]||[]).push(x);
     const PRI=['서울대','연세대','고려대','서강대','성균관대','한양대','중앙대','경희대','이화여대','가톨릭대','울산대','아주대','인하대','부산대','경북대'],pr=n=>{const i=PRI.indexOf(n);return i<0?99:i};
     const names=Object.keys(G).sort((a,b)=>pr(a)-pr(b)||a.localeCompare(b,'ko'));
-    V.innerHTML=`<div class="vh"><h2>대학별</h2></div><div class="grid">${names.map(n=>{const L=G[n],best=L.filter(x=>x.r.el==='Y'&&x.r.prob!=null).sort(byProb)[0];return `<button class="tile uni" data-uni="${esc(n)}"><span class="mono" style="--h:${HUE(n)}">${esc(n.replace(/대$|대\(.*$/,'').slice(0,2))}</span><b>${esc(n)}</b><span>${L.length}개 학과</span><em>${best?`최고 ${best.r.prob.toFixed(1)}%`:'–'}</em></button>`}).join('')}</div>`;return}
+    V.innerHTML=`<div class="vh"><h2>대학별</h2></div><div class="grid">${names.map(n=>{const L=G[n],best=L.filter(x=>x.r.el==='Y'&&x.r.prob!=null).sort(byProb)[0];return `<button class="tile uni" data-uni="${esc(n)}">${uniBadge(n,'mono')||`<span class="mono" style="--h:${HUE(n)}">${esc(n.replace(/대$|대\(.*$/,'').slice(0,2))}</span>`}<b>${esc(n)}</b><span>${L.length}개 학과</span><em>${best?`최고 ${best.r.prob.toFixed(1)}%`:'–'}</em></button>`}).join('')}</div>`;return}
   if(view.v==='uni'){const L=R.filter(x=>x.u.u===view.k&&inG(x)).sort(byProb);
     V.innerHTML=`<div class="vh"><button class="back" data-back="uni">‹</button><h2>${esc(view.k)}</h2></div>${filt()}<section class="grp">${L.map(x=>row(x,true)).join('')||'<p class="empty">해당 학과 없음</p>'}</section>`}}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;view={v:b.dataset.v,k:null,g:'전체'};renderView();scrollTo({top:$('nav').offsetTop-70})};
