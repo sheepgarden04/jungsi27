@@ -1,13 +1,13 @@
 // 원서 조합 담기 + 익명 집계 (Supabase RPC, 라이브러리 없이 fetch)
 window.PICK=(()=>{
  const LS='jungsi27picks',OPT='jungsi27optout',SID='jungsi27sid';
- const st=(()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return{}}})();
+ const st=(()=>{try{localStorage.removeItem(LS);return JSON.parse(sessionStorage.getItem(LS))||{}}catch(e){return{}}})();
  const optOut=()=>{try{return localStorage.getItem(OPT)==='1'}catch(e){return false}};
  const sid=(()=>{try{let s=localStorage.getItem(SID);if(!s){s=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,24);localStorage.setItem(SID,s)}return s}catch(e){return null}})();
  const on=()=>!!(window.SB&&SB.url&&SB.anon&&sid&&!optOut());
  const rpc=(fn,body)=>fetch(SB.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.anon},body:JSON.stringify(body)});
  const idOf=u=>u.u+'|'+u.n;let band=null,stats={},lastBand=null,tmr=null;
- const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){};render();
+ const save=()=>{try{sessionStorage.setItem(LS,JSON.stringify(st))}catch(e){};render();
    if(!on()||!band)return;clearTimeout(tmr);tmr=setTimeout(()=>{const choices=[];for(const g of['가','나','다'])for(const r of['1','2'])if(st[g+r])choices.push({g,r,id:st[g+r]});
      rpc('save_pick',{p_sess:sid,p_band:band,p_choices:choices,p_ver:'1'}).catch(()=>{})},800)};
  function bandOf(In){const{k,m,t1,t2}=In;if([k.p,m.p,t1.p,t2.p].some(v=>v==null))return null;
