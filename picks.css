@@ -1,0 +1,8 @@
+.pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.pick button{font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--line,#d6d6d6);background:transparent;color:inherit;cursor:pointer}
+.pick button[aria-pressed="true"]{background:#1f5eff;color:#fff;border-color:#1f5eff}
+.pick .pc{font-size:12px;opacity:.7}
+#mypicks{margin:16px 0;padding:14px;border:1px solid var(--line,#e2e2e2);border-radius:14px}
+#mypicks h2{font-size:16px;margin:0 0 8px}#mypicks .pg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:13px}
+#mypicks .pg p{margin:2px 0}#mypicks .mut{opacity:.5}#mypicks .note{font-size:12px;opacity:.75;margin:10px 0 0}
+@media(max-width:520px){#mypicks .pg{grid-template-columns:1fr}}
