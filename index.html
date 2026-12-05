@@ -1,77 +1,89 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>2027 정시 위치 계산기</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<title>2027 정시 지원 보드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-/* VOICE: 입시 배치표처럼 냉정하고 읽기 쉬운 작업 도구
-   IDEA: 역 시간표 — 학과가 줄지어 서고, 내 점수와의 거리가 신호등처럼 붙는다
-   PICTURE: 입력 옆에 크게 뜨는 판정 집계 숫자 + 군별 상위 학과 보드
-   COLOUR/TYPE: 흰 바탕, 검정, 신호 빨강 하나 / Archivo 넓은 굵은 숫자 + Noto Sans KR
-   LAYOUT: 왼쪽 입력, 오른쪽 결과, 아래 전체 표 */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#666,#9a9a9a);--line:light-dark(#111,#eee);--soft:light-dark(#f2f2f2,#1c1c1c);--red:#e4002b;--acc:light-dark(#1d3fd1,#8ea2ff);--card:light-dark(#f6f6f4,#171717);--t4:light-dark(#0a7d3b,#3ecf7a);--t3:light-dark(#3d6b00,#a6d65a);--t2:light-dark(#b35c00,#f0a24a);--t1:light-dark(#c4001f,#ff5a6e)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* 화이트 핀테크: 회색 바탕 위 흰 카드, 큰 숫자, 파랑 포인트 하나 */
+:root{color-scheme:light;--bg:#f2f4f6;--card:#fff;--ink:#191f28;--ink2:#333d4b;--mut:#8b95a1;--line:#e5e8eb;--fill:#f2f4f6;--blue:#3182f6;--blue2:#e8f3ff;--red:#f04452;
+ --up:#e5484d;--so:#f07800;--ok:#1aa260;--go:#0091a8;--st:#3182f6}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
-.num{font-family:Archivo,"Noto Sans KR",sans-serif;font-stretch:112%;font-weight:800;font-variant-numeric:tabular-nums}
-h1,h2{line-height:1.05;text-wrap:balance;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard Variable",Pretendard,-apple-system,system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.num{font-variant-numeric:tabular-nums;font-weight:700}
+h1,h2{margin:0;line-height:1.25}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script><link rel="stylesheet" href="picks.css"></head><body>
 <style>
-.wrap{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 60px}
-.hd h1{font-size:clamp(28px,4vw,40px);font-weight:800}
-.hd p{margin:.4em 0 0;color:var(--mut);font-size:15px}
-.inp{margin-top:20px;background:var(--card);border-radius:14px;padding:4px 16px}
-.inp>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;cursor:pointer;font-weight:700}
+.top{position:sticky;top:0;z-index:5;background:rgba(242,244,246,.88);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px)}
+.top .in{max-width:760px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;letter-spacing:-.04em}
+.top b{font-size:17px;font-weight:700}
+.top span.ver{margin-left:auto;font-size:12px;color:var(--mut);background:var(--card);padding:4px 10px;border-radius:99px}
+.wrap{max-width:760px;margin:0 auto;padding:6px 16px 80px}
+.hd{padding:18px 4px 14px}
+.hd h1{font-size:26px;font-weight:800;letter-spacing:-.03em}
+.hd p{margin:6px 0 0;color:var(--mut);font-size:15px}
+.card,.inp,.tier,.sec,#mypicks{background:var(--card);border-radius:24px;box-shadow:0 2px 14px rgba(0,27,55,.06)}
+.inp{padding:4px 20px}
+.inp>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px;cursor:pointer;font-weight:700;font-size:17px}
 .inp>summary::-webkit-details-marker{display:none}
-.inp>summary .chips{font-weight:500;color:var(--mut);font-size:14px}
-.inp>summary .edit{font-size:14px;color:var(--acc);white-space:nowrap}
-.fgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:4px 0 16px}
+.inp>summary .chips{display:block;font-weight:500;color:var(--ink2);font-size:14px;margin-top:2px}
+.inp>summary .edit{font-size:14px;font-weight:600;color:var(--blue);background:var(--blue2);padding:7px 12px;border-radius:10px;white-space:nowrap}
+.fgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;padding:6px 0 16px}
 .fgrid .w2{grid-column:span 2}
-@media(max-width:760px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fgrid .w2{grid-column:span 2}}
-label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
-input,select{font:16px/1.2 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid light-dark(#ddd,#333);border-radius:8px;padding:10px;min-height:44px;width:100%}
-input:focus,select:focus{outline:3px solid var(--acc);outline-offset:1px}
-input.miss{border-color:var(--red);border-width:2px}
+@media(max-width:700px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
+input,select{font:600 17px/1.2 inherit;font-family:inherit;color:var(--ink);background:var(--fill);border:2px solid transparent;border-radius:14px;padding:12px 14px;min-height:50px;width:100%;appearance:none;-webkit-appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),linear-gradient(135deg,#8b95a1 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+input:focus,select:focus{outline:none;border-color:var(--blue);background-color:#fff}
+input.miss{border-color:var(--red)}
 .sub{font-size:13px;color:var(--mut);margin:0}
-.btn{min-height:44px;font:inherit;font-size:14px;font-weight:600;border:1px solid light-dark(#ccc,#444);background:var(--bg);color:var(--ink);border-radius:8px;padding:0 14px;cursor:pointer}
-.need{margin:14px 0 0;padding:12px 14px;border-radius:10px;background:light-dark(#fff1f3,#2a1216);color:light-dark(#9b0019,#ff8c9b);font-size:15px}
-.tabs{display:flex;gap:6px;margin:26px 0 6px;border-bottom:2px solid var(--line)}
-.tab{min-height:48px;padding:0 22px;border:0;background:none;font:inherit;font-size:18px;font-weight:800;color:var(--mut);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
-.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
-.tab small{font-weight:500;font-size:13px;margin-left:4px}
-.tiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px}
-@media(max-width:1100px){.tiers{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:760px){.tiers{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.tiers{grid-template-columns:minmax(0,1fr)}}
-.tier{background:var(--card);border-radius:14px;padding:12px 12px 6px;border-top:5px solid var(--tc)}
-
-.tier p.bd{margin:-4px 2px 8px;font-size:12px;color:var(--mut);line-height:1.35}
-.tier h2{font-size:17px;display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 8px}
-.tier h2 span{font-size:13px;color:var(--mut);font-weight:500}
-.t-up{--tc:light-dark(#b0002a,#ff6b80)}.t-go{--tc:light-dark(#00838a,#4fd1d9)}.t-so{--tc:light-dark(#c25e00,#f2a65a)}.t-ok{--tc:light-dark(#2f6db5,#7fb2ff)}.t-st{--tc:light-dark(#127a3e,#4fd18b)}
-.item{background:var(--bg);border-radius:10px;margin-bottom:8px;border:1px solid light-dark(#e6e6e2,#262626)}
-.item>summary{list-style:none;cursor:pointer;padding:9px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.btn{min-height:44px;font:inherit;font-size:14px;font-weight:600;border:0;background:var(--fill);color:var(--ink2);border-radius:12px;padding:0 16px;cursor:pointer}
+.need{margin:12px 0 0;padding:14px 16px;border-radius:16px;background:#fff0f1;color:#d22030;font-size:15px;font-weight:500}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:22px 0 14px;background:#e5e8eb;padding:4px;border-radius:14px}
+.tab{min-height:44px;border:0;background:none;font:inherit;font-size:16px;font-weight:700;color:var(--mut);cursor:pointer;border-radius:11px;transition:background .15s,color .15s}
+.tab[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tab small{font-weight:600;font-size:13px;margin-left:4px;color:var(--blue)}
+.tiers{display:grid;gap:12px}
+.tier{padding:20px 20px 10px}
+.tier h2{font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;letter-spacing:-.02em}
+.tier h2::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--tc)}
+.tier h2 span{font-size:13px;font-weight:700;color:var(--tc);background:color-mix(in srgb,var(--tc) 12%,#fff);padding:3px 9px;border-radius:99px}
+.tier p.bd{margin:4px 0 10px;font-size:14px;color:var(--mut)}
+.t-up{--tc:var(--up)}.t-so{--tc:var(--so)}.t-ok{--tc:var(--ok)}.t-go{--tc:var(--go)}.t-st{--tc:var(--st)}
+.item{border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item>summary{list-style:none;cursor:pointer;padding:14px 0;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:2px 12px;align-items:center}
 .item>summary::-webkit-details-marker{display:none}
-.nm{font-weight:700;font-size:15px;line-height:1.3}
+.av{grid-row:span 2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:var(--tc);background:color-mix(in srgb,var(--tc) 12%,#fff)}
+.nm{font-weight:700;font-size:16px;line-height:1.35;color:var(--ink)}
 .nm i{font-style:normal;font-weight:500;color:var(--mut);font-size:13px;display:block}
-.dv{font-family:Archivo,sans-serif;font-stretch:110%;font-weight:800;font-size:16px;color:var(--tc);white-space:nowrap;text-align:right}
-.dv small{display:block;font-family:"Noto Sans KR",sans-serif;font-size:11px;font-weight:500;color:var(--mut)}
-.det{padding:0 12px 12px;font-size:13px}
-.det dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0}
-.det dt{color:var(--mut)}.det dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
-.det ul{margin:8px 0 0;padding-left:18px;color:var(--mut)}
-.more{width:100%;margin:2px 0 8px;min-height:40px;border:0;background:none;color:var(--acc);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.empty{color:var(--mut);font-size:14px;padding:8px 4px 12px}
-.badge{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:99px;background:light-dark(#eef1ff,#1d2240);color:var(--acc);margin-left:4px;vertical-align:1px}
-.foot{margin-top:12px;font-size:13px;color:var(--mut)}
-.sec{margin-top:28px;border-top:1px solid light-dark(#ddd,#333)}
-.sec>summary{min-height:52px;display:flex;align-items:center;font-weight:800;font-size:17px;cursor:pointer}
+.dv{grid-row:span 2;text-align:right;white-space:nowrap}
+.dv b{display:inline-block;font-size:17px;font-weight:700;color:var(--tc);background:color-mix(in srgb,var(--tc) 11%,#fff);padding:7px 13px;border-radius:99px;font-variant-numeric:tabular-nums}
+.dv small{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-top:3px;text-align:center}
+.gauge{grid-column:2;height:6px;border-radius:99px;background:var(--fill);overflow:hidden;margin-top:6px}
+.gauge i{display:block;height:100%;border-radius:99px;background:var(--tc)}
+.det{padding:4px 0 16px 52px;font-size:14px}
+.det dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;margin:0;background:var(--fill);border-radius:14px;padding:14px}
+.det dt{color:var(--mut)}.det dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.det dd small{display:block;color:var(--mut);font-weight:500;font-size:12px}
+.det ul{margin:10px 0 0;padding-left:18px;color:var(--ink2);font-size:13px}
+.det ul li{margin:2px 0}
+.more{width:100%;margin:4px 0 6px;min-height:48px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink2);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.empty{color:var(--mut);font-size:14px;padding:10px 0 14px}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--blue2);color:var(--blue);margin-left:4px;vertical-align:2px}
+.foot{margin:14px 6px 0;font-size:13px;color:var(--mut)}
+.sec{margin-top:12px;padding:0 20px}
+.sec>summary{min-height:60px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:17px;cursor:pointer;list-style:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::after{content:"›";font-size:22px;color:var(--mut);transform:rotate(90deg);transition:transform .2s}
+.sec[open]>summary::after{transform:rotate(-90deg)}
+.sec ul{color:var(--ink2);font-size:14px;padding-left:18px}
 </style>
+<header class="top"><div class="in"><span class="logo">27</span><b>정시 보드</b><span class="ver">가채점 기준</span></div></header>
 <div class="wrap">
-<header class="hd"><h1>2027 정시 지원 보드</h1>
-<p>학교별 공식으로 환산한 내 점수가 올해 예상 막차를 넘을 확률을 군별로 보여준다. 30% 미만은 표시하지 않는다.</p></header>
+<section class="hd"><h1>내 점수로 붙을 확률</h1><p>대학별 환산 공식으로 계산한 2027 예상 막차 대비 합격 확률이야. 30% 미만은 숨겨.</p></section>
 
 <details class="inp" id="inp" open><summary><span>내 성적 <span class="chips" id="chips"></span></span><span class="edit">입력·수정</span></summary>
 <form id="f" autocomplete="off">
@@ -100,19 +112,19 @@ input.miss{border-color:var(--red);border-width:2px}
 <p class="foot" id="foot"></p>
 <details class="sec" id="all"><summary>전체 학과 표</summary>
 <style>
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
-.chip{min-height:38px;padding:4px 14px;border:1px solid light-dark(#ccc,#444);background:var(--bg);color:var(--ink);border-radius:99px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.bar label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink)}
-.bar input[type=checkbox]{width:20px;height:20px;min-height:0}
-.bar input[type=search]{max-width:220px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 12px}
+.chip{min-height:36px;padding:4px 14px;border:0;background:var(--fill);color:var(--ink2);border-radius:99px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.bar label{display:flex;flex-direction:row;gap:6px;align-items:center;font-size:14px;color:var(--ink2)}
+.bar input[type=checkbox]{width:20px;height:20px;min-height:0;padding:0;appearance:auto;-webkit-appearance:checkbox;accent-color:var(--blue)}
+.bar input[type=search]{max-width:240px;min-height:42px;font-size:15px}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--line);padding:6px 8px;white-space:nowrap}
-td{border-bottom:1px solid light-dark(#eee,#222);padding:8px;vertical-align:top}
+th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;border-bottom:1px solid var(--line);padding:8px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:top}
 td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 td small{display:block;color:var(--mut);font-size:12px;line-height:1.35}
-.tag{font-weight:800;white-space:nowrap;color:var(--tc,var(--mut))}
-.no{opacity:.5}
+.tag{font-weight:700;white-space:nowrap;color:var(--tc,var(--mut))}
+.no{opacity:.45}
 </style>
 <div class="bar" id="cats"></div><div class="bar" id="guns"></div>
 <div class="bar"><label><input type="checkbox" id="onlyok" checked> 지원 불가 숨기기</label><label><input type="checkbox" id="onlyf"> 환산식 계산된 학과만</label><input type="search" id="q" placeholder="대학·학과 검색" aria-label="대학·학과 검색"></div>
@@ -475,13 +487,10 @@ let gun='가',R=[],ready=false,simKey='',SHOW={};
 const sgn=(x,d=1)=>x==null?'–':(x>0?'+':'')+x.toFixed(d);
 const fmt=(x,d=2)=>x==null?'–':(+x).toFixed(d).replace(/\.?0+$/,'');
 function ensureSim(){const k=JSON.stringify(E27());if(k===simKey)return;simKey=k;YEAR[27].E=E27();initSim(60000,E27())}
-function card(x,cls){const{u,r}=x,pct=r.basis==='백분위';
-  const dv=`${Math.round(r.prob)}%`;
-  const why=[...(r.punk?['작년 펑크 의심: 경쟁률·충원이 같은 대학 다른 학과보다 낮음 → 올해 반등 위험을 반영해 막차를 올리고 불확실성을 키움']:[]),...(r.small?['소수 모집(5명 이하): 한두 명 지원으로 컷이 크게 흔들림']:[]),...(pct?['백분위 비교라 영어·가산·변표가 빠져 있어 확률을 최대 80%로 제한']:[]),...(u.gsrc==='2026'?['2027 모집군 미확인(2026 기준 표시)']:[]),...r.flags];
-  return `<details class="item ${cls}"><summary><span class="nm">${esc(u.u)} ${esc(u.n)}${pct?'<span class="badge">백분위 비교</span>':''}<i>작년 ${u.cap??'–'}명 · 충원 ${u.fill??'–'}</i></span><span class="dv">${dv}<small>${pct?`백분위 ${sgn(r.dp,1)}`:`예상컷 ${sgn(r.diff)}`}</small></span></summary>
-  <div class="det"><dl>${pct?`<dt>2026 70%컷 백분위</dt><dd>${fmt(u.p70,1)}</dd><dt>내 국·수·탐 평균</dt><dd>${(u.p70+r.dp).toFixed(2)}</dd>`:
-   `<dt>2026 70%컷</dt><dd>${fmt(u.c70)}</dd><dt>2027 예상 막차</dt><dd>${fmt(r.muLow)} <small style="white-space:nowrap">누백 ${r.qLow.toFixed(2)}% (흔들림 ±${Math.round(r.sig*100)}%)</small></dd><dt>2027 예상 70%컷</dt><dd>${fmt(r.cut)} <small style="white-space:nowrap">누백 ${r.nb27.toFixed(2)}%</small></dd><dt>내 환산</dt><dd>${r.score.toFixed(2)} <small style="white-space:nowrap">누백 ${r.myNb.toFixed(2)}%</small></dd>`}
-   <dt>2026 모집 → 2027</dt><dd>${u.n26??'–'} → ${u.n27??'미확인'}</dd></dl>${why.length?`<ul>${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}${window.PICK?PICK.btn(u):''}</div></details>`}
+function card(x,cls){const{u,r}=x,p=r.prob.toFixed(1);
+  const why=[...(r.punk?['작년 펑크 의심: 경쟁률·충원이 같은 대학 다른 학과보다 낮음 → 올해 반등 위험을 반영해 막차를 올리고 불확실성을 키움']:[]),...(r.small?['소수 모집(5명 이하): 한두 명 지원으로 컷이 크게 흔들림']:[]),...(u.gsrc==='2026'?['2027 모집군 미확인(2026 기준 표시)']:[]),...r.flags];
+  return `<details class="item ${cls}"><summary><span class="av">${esc(u.u.slice(0,1))}</span><span class="nm">${esc(u.u)} ${esc(u.n)}<i>작년 ${u.cap??'–'}명 · 충원 ${u.fill??'–'} · 예상컷 ${sgn(r.diff)}</i></span><span class="dv"><b>${p}%</b></span><span class="gauge"><i style="width:${Math.max(2,Math.min(100,r.prob))}%"></i></span></summary>
+  <div class="det"><dl><dt>내 환산</dt><dd>${r.score.toFixed(2)} <small>누백 ${r.myNb.toFixed(2)}%</small></dd><dt>2027 예상 70%컷</dt><dd>${fmt(r.cut)} <small>누백 ${r.nb27.toFixed(2)}%</small></dd><dt>2027 예상 막차</dt><dd>${fmt(r.muLow)} <small>누백 ${r.qLow.toFixed(2)}%</small></dd><dt>2026 70%컷</dt><dd>${fmt(u.c70)}</dd><dt>모집 2026 → 2027</dt><dd>${u.n26??'–'} → ${u.n27??'미확인'}</dd></dl>${why.length?`<ul>${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}${window.PICK?PICK.btn(u):''}</div></details>`}
 function draw(){
   save();if(!ready)return;ensureSim();
   for(const id of ['kp','mp','t1p','t2p'])$(id).classList.toggle('miss',nv(id)==null);
@@ -495,7 +504,7 @@ function tiers(){
   $('tiers').innerHTML=TIERS.map(([k,l,cls,bd])=>{
     const L=R.filter(x=>x.t===k&&x.u.g27===gun).sort((a,b)=>ORD[a.u.c]-ORD[b.u.c]||(a.r.basis==='백분위')-(b.r.basis==='백분위')||b.r.prob-a.r.prob);
     const lim=SHOW[gun+k]?L.length:5;
-    return `<section class="tier ${cls}"><h2>${l}<span>${L.length}개</span></h2><p class="bd">${bd}</p>${L.length?L.slice(0,lim).map(x=>card(x,cls)).join(''):'<p class="empty">해당 학과 없음</p>'}${L.length>5?`<button class="more" data-k="${gun+k}">${SHOW[gun+k]?'접기':`${L.length-5}개 더 보기`}</button>`:''}</section>`}).join('');
+    return `<section class="tier ${cls}"><h2>${l}<span>${L.length}</span></h2><p class="bd">${bd}</p>${L.length?L.slice(0,lim).map(x=>card(x,cls)).join(''):'<p class="empty">해당 학과 없음</p>'}${L.length>5?`<button class="more" data-k="${gun+k}">${SHOW[gun+k]?'접기':`${L.length-5}개 더 보기`}</button>`:''}</section>`}).join('');
   const q=R.filter(x=>x.r.el==='?'&&x.u.g27===gun).length,np=R.filter(x=>x.u.g27===gun&&x.r.el!=='N'&&x.r.tone===0&&/준비중|검증|컷 없음/.test(x.r.label)).length;
   $('foot').textContent=`${gun}군 기준. 대학 환산점수로만 판정한다. 확률은 2025→2026 역검증 전 가정값이라 숫자보다 순서를 봐야 한다. 확통·사탐 허용 미확인 ${q}개, 환산 공식 준비중·검증 실패·컷 없음 ${np}개 학과는 뺐다(전체 표에서 확인).`}
 $('tabs').innerHTML=['가','나','다'].map(g=>`<button class="tab" role="tab" aria-selected="${g===gun}" data-g="${g}">${g}군<small id="tc${g}"></small></button>`).join('');
@@ -521,7 +530,7 @@ let tmr;$('f').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(dr
 for(const id of ['onlyok','onlyf'])$(id).addEventListener('change',list);$('q').addEventListener('input',list);
 $('reset').onclick=()=>{for(const id of IDS)$(id).value=DEF[id];draw()};
 if(nv('kp')!=null&&nv('mp')!=null)$('inp').open=false;
-$('tiers').innerHTML='<p class="empty">2026·2027 모의 수험생 12만 명을 만드는 중…</p>';
+$('tiers').innerHTML='<div class="tier"><p class="empty">2026·2027 모의 수험생 12만 명을 만드는 중…</p></div>';
 setTimeout(()=>{ensureSim();ready=true;draw()},30);
 
 }</script></body></html>
